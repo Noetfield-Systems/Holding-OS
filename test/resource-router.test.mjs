@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {selectResource as select} from '../infra/resource-router.mjs';
+const p=(id,extra={})=>({id,available:true,capabilities:['inference'],commercialAllowed:true,privateDataAllowed:true,quality:90,remainingCapacity:20,estimatedMinor:0,priority:1,...extra});
+const job={capability:'inference',commercial:true,minQuality:80,capacityUnits:2};
+test('zero-cost eligible provider wins',()=>assert.equal(select(job,[p('paid',{estimatedMinor:1}),p('free')]).selected,'free'));
+test('fallback on depleted capacity',()=>assert.equal(select(job,[p('primary',{remainingCapacity:0}),p('fallback',{priority:2})]).selected,'fallback'));
+test('unknown estimate is not free',()=>assert.equal(select(job,[p('x',{estimatedMinor:undefined})]).status,'deferred'));
+test('commercial use requires real entitlement',()=>assert.equal(select(job,[p('hobby',{commercialAllowed:false})]).status,'deferred'));
+test('private records require approved processing',()=>assert.equal(select({...job,privateData:true},[p('external',{privateDataAllowed:false})]).status,'deferred'));
+test('financial writes stay authoritative',()=>assert.equal(select({...job,authoritativeWrite:true},[p('replica'),p('primary',{authoritative:true})]).selected,'primary'));
+test('quality and budget both matter',()=>assert.equal(select(job,[p('low',{quality:10}),p('high',{estimatedMinor:2})],{remainingMinor:2}).selected,'high'));
