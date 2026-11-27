@@ -4,3 +4,8 @@ node_modules/
 !.env.example
 dist/
 .vercel/
+
+.dev.vars
+.dev.vars.*
+.wrangler/
+wrangler.deploy.json
