@@ -1,0 +1,5 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const a=process.env.CLOUDFLARE_ACCOUNT_ID,t=process.env.CLOUDFLARE_API_TOKEN;if(!/^[a-f0-9]{32}$/i.test(a??'')||!t)throw Error('Cloudflare account ID and token required');
+const url='https://api.cloudflare.com/client/v4/accounts/'+a+'/d1/database';async function api(u,b){const r=await fetch(u,{method:b?'POST':'GET',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},...(b?{body:JSON.stringify(b)}:{})});const j=await r.json();if(!r.ok||!j.success)throw Error('D1 API failed HTTP '+r.status);return j.result}
+let m;for(let p=1;p<=100;p++){const rows=await api(url+'?per_page=100&page='+p);m=rows.find(x=>x.name==='holding-os-db');if(m||rows.length<100)break;if(p===100)throw Error('Incomplete D1 listing')}
+if(!m)m=await api(url,{name:'holding-os-db'});if(!/^[a-f0-9]{36}$/i.test(m.uuid??''))throw Error('D1 ID unavailable');const c=JSON.parse(await readFile('wrangler.jsonc','utf8'));c.account_id=a;c.d1_databases[0].database_id=m.uuid;await writeFile('wrangler.deploy.json',JSON.stringify(c,null,2));console.log('D1 binding configured');
