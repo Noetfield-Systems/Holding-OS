@@ -1,0 +1,1 @@
+import {readFile} from 'node:fs/promises';import {db} from '../lib/db.mjs';const p=db();try{await p.query(await readFile(new URL('../db/schema.sql',import.meta.url),'utf8'));console.log('Schema applied')}finally{await p.end()}
