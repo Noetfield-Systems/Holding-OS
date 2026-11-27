@@ -1,18 +1,9 @@
-# Holding OS
+# Holding OS — Cloudflare Free
 
-Working public brand: **NEXORA — The Venture Economy**. Independent venture-network software, not a fund or an investment offer. Brand clearance is pending.
+NEXORA (working brand), independent venture-network software. Primary deployment target: Cloudflare Workers + Static Assets + D1 + Cron. No paid host required by the Cloudflare path. No private venture affiliations or investment rights asserted.
 
-## Run
-Node 22+, PostgreSQL. `npm install`, configure DATABASE_URL and a random 32+ character OPERATOR_KEY, run `npm run migrate`, then `npm start`. `npm test` runs pure domain tests; `npm run build` generates the static site in dist. Without a DB, the public experience remains readable and writes explicitly return 503.
+## Activation
+See [Cloudflare setup](docs/CLOUDFLARE.md) and [deployment workflow](.github/workflows/cloudflare.yml). Account-scoped credentials are required in GitHub secrets. Local: `npx --yes wrangler@4 d1 migrations apply DB --local`, then `npx --yes wrangler@4 dev --local` with a private `.dev.vars` file.
 
 ## Product
-- Public venture explorer, Genesis registration, contribution missions, referral attribution and evidence-based informational index.
-- Persistent member/mission records; operator-only venture registry, evidence, capital interest and ledger API.
-- Operating revenue, capital, liquidity and expenses are separate. No funds accepted or token issued by this software.
-- Only explicitly authorized public ventures are exposed. No candidate affiliations or ownership implied.
-
-## Deployment
-Vercel static output + Node API; configure secrets in the deployment environment and migrate a dedicated PostgreSQL database before opening registrations. No paid service is provisioned by this repository. See docs/OPERATIONS.md for API and external execution adapters.
-
-## Status
-Initial implementation, not an assertion of production deployment, real community, approved financing, or completed OS integration. All metrics without evidence are unknown.
+Public explorer, Genesis membership, referrals, contributions, inquiries, operator console, informational index, accounting, hourly tasks and daily snapshots. Legacy Node/Postgres source retained for continuity; Cloudflare runtime does not use it. Production deployment and live Founder OS integration not yet verified.
