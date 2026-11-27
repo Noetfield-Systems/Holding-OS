@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test test/domain.test.mjs
-      - run: node --check worker/index.mjs && node --check worker/routine.mjs
+      - run: node --test test/domain.test.mjs test/resource-router.test.mjs
+      - run: node --check worker/index.mjs && node --check worker/routine.mjs && node --check api/handler.mjs
       - run: npx --yes wrangler@4 d1 migrations apply DB --local
       - run: npx --yes wrangler@4 deploy --dry-run
   deploy:
