@@ -5,12 +5,31 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: holding
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: holding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U holding -d holding_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://holding:test-only@localhost:5432/holding_test
+      OPERATOR_KEY: ci-test-only-not-a-production-secret-0000
+      RUN_DB_TESTS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --ignore-scripts
+      - run: npm run migrate
       - run: npm test
       - run: npm run build
       - run: find api lib scripts data -name '*.mjs' -exec node --check {} +

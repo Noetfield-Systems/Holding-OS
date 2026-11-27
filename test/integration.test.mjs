@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';import {randomUUID} from 'node:crypto';
+const enabled=process.env.RUN_DB_TESTS==='1';
+test('persistent Genesis and operator lifecycle',{skip:!enabled},async()=>{const {default:handler}=await import('../api/handler.mjs');const {db}=await import('../lib/db.mjs');const server=createServer(handler);await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/api/';const id='test-'+randomUUID();const auth=process.env.OPERATOR_KEY;const call=async(path,data,token)=>{const r=await fetch(base+path,{method:data?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(data?{'Content-Type':'application/json'}:{})},...(data?{body:JSON.stringify(data)}:{})});return {status:r.status,body:await r.json()}};
+try{
+assert.equal((await call('operator/overview')).status,401);
+let a=await call('join',{email:id+'@example.com',role:'builder',consent:true});assert.equal(a.status,201);const member=a.body.memberToken;
+assert.equal((await call('join',{email:id+'@example.com',role:'builder',consent:true})).status,409);
+const referred=await call('join',{email:id+'-ref@example.com',role:'explorer',consent:true,referral:a.body.referralCode});assert.equal(referred.status,201);const ref=await db().query('SELECT referred_by FROM members WHERE id=$1',[referred.body.id]);assert.equal(ref.rows[0].referred_by,a.body.id);
+assert.equal((await call('missions',{missionId:'research',evidence:'https://example.com/proof'},member)).status,201);
+assert.equal((await call('missions',{missionId:'research',evidence:'https://example.com/proof'},member)).status,409);
+assert.equal((await call('interest',{email:id+'@example.com',message:'Test partnership',consent:true})).status,201);
+const v={id,name:'Integration test venture',lane:'agents',description:'Test only',publicAuthorized:false};assert.equal((await call('operator/venture',v,auth)).status,200);
+assert.equal((await call('portfolio')).body.ventures.some(x=>x.id===id),false);
+assert.equal((await call('operator/venture',{...v,publicAuthorized:true,rightsReference:'integration-test-only'},auth)).status,200);
+assert.equal((await call('portfolio')).body.ventures.find(x=>x.id===id).index.score,null);
+for(const metric of ['product','community','revenue','engineering'])assert.equal((await call('operator/metric',{ventureId:id,metric,score:75,evidence:'https://example.com/proof',verifier:'test',verified:true},auth)).status,200);
+assert.equal((await call('portfolio')).body.ventures.find(x=>x.id===id).index.score,75);
+const ledger={ventureId:id,category:'operating_revenue',amountMinor:1200,currency:'USD',externalId:'test',evidence:'https://example.com/proof'};assert.equal((await call('operator/ledger',ledger,auth)).status,201);assert.equal((await call('operator/ledger',ledger,auth)).status,409);
+assert.equal((await call('operator/receipt',{ventureId:id,missionId:'test',source:'test',evidence:'https://example.com/proof',verifier:'test'},auth)).status,201);
+const overview=await call('operator/overview',null,auth);assert.equal(overview.status,200);assert.equal(overview.body.ledger.find(x=>x.venture_id===id).total_minor,'1200');
+}finally{await new Promise(r=>server.close(r));await db().end()}});
