@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "currency": "USD",
+  "incrementalMonthlyBudgetMinor": 0,
+  "coreProvider": "cloudflare",
+  "rules": {
+    "noAutomaticPaidUpgrade": true,
+    "oneAuthoritativeLedger": true,
+    "noQuotaEvasion": true,
+    "commercialUseRequiresProviderEligibility": true,
+    "privateDataRequiresApprovedProcessing": true,
+    "unknownCostIsNotFree": true
+  },
+  "providers": [
+    {
+      "id": "cloudflare-workers",
+      "role": "primary api and static assets",
+      "priority": 1,
+      "state": "configured_not_live",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "cloudflare-d1",
+      "role": "authoritative holding records",
+      "priority": 1,
+      "state": "configured_not_live",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "github-actions",
+      "role": "repository engineering and CI",
+      "priority": 1,
+      "state": "configured_unverified",
+      "costClass": "free_eligible_public_standard"
+    },
+    {
+      "id": "vercel",
+      "role": "eligible frontend and previews",
+      "priority": 2,
+      "state": "connector_hobby_available",
+      "costClass": "plan_and_use_dependent"
+    },
+    {
+      "id": "cloudflare-workflows",
+      "role": "durable business orchestration",
+      "priority": 1,
+      "state": "candidate",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "cloudflare-queues",
+      "role": "event delivery",
+      "priority": 2,
+      "state": "candidate",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "cloudflare-workers-ai",
+      "role": "inference on eligible models",
+      "priority": 1,
+      "state": "candidate",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "cloudflare-kv",
+      "role": "non-authoritative cache",
+      "priority": 2,
+      "state": "candidate",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "cloudflare-r2",
+      "role": "artifacts and backups",
+      "priority": 2,
+      "state": "candidate",
+      "costClass": "metered_with_allowance"
+    },
+    {
+      "id": "neon",
+      "role": "Postgres for isolated workloads",
+      "priority": 3,
+      "state": "candidate",
+      "costClass": "free_quota"
+    },
+    {
+      "id": "huggingface",
+      "role": "existing permitted inference capacity",
+      "priority": 3,
+      "state": "candidate",
+      "costClass": "plan_and_use_dependent"
+    },
+    {
+      "id": "local-runner",
+      "role": "local ML and engineering",
+      "priority": 3,
+      "state": "candidate",
+      "costClass": "existing_hardware"
+    },
+    {
+      "id": "deepseek",
+      "role": "quality escalation",
+      "priority": 4,
+      "state": "candidate",
+      "costClass": "metered"
+    }
+  ]
+}
