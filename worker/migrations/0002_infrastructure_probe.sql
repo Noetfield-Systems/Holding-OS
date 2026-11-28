@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS infrastructure_probes(id TEXT PRIMARY KEY);

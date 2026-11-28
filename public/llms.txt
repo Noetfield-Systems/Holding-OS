@@ -1,0 +1,6 @@
+# Holding OS
+Independent venture network; not an investment offer.
+- /api/agent: machine-readable capability discovery
+- /api/catalog: public lanes and missions
+- /api/portfolio: authorized public ventures
+- /privacy.html: participation privacy notice

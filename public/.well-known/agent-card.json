@@ -1,0 +1,14 @@
+{
+  "name": "Holding OS",
+  "description": "Independent venture network. Discover public ventures and participation pathways.",
+  "protocol": "HTTPS JSON",
+  "discovery": "/api/agent",
+  "capabilities": [
+    "catalog",
+    "portfolio",
+    "membership",
+    "contributions",
+    "partnership inquiry"
+  ],
+  "investmentOffer": false
+}
